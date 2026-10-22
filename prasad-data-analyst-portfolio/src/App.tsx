@@ -75,24 +75,23 @@ function App() {
       <main id="main">
         <section className="hero" id="top" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <h1 id="hero-title">Scrolling the most isn’t the same as engaging the most.</h1>
+            <p className="hero-name">{siteConfig.name}</p>
+            <p className="kicker">Entry-level Data Analyst · Hyderabad, India</p>
+            <h1 id="hero-title">Turning complex data into clear insights.</h1>
             <p className="lede">
-              I’m Kavali Vara Prasad, an entry-level data analyst in Hyderabad. In my DoomScroll project,
-              Deep Consumers viewed more items per session than Deep Engagers (65.28 vs 50.79), yet Deep Engagers
-              liked more than twice as often (9.18 vs 4.09 likes per session). I built the SQL pipeline and the
-              Power BI report behind that finding.
+              I use SQL, Python/Pandas, Power BI, and Tableau to explore data and communicate what it shows.
             </p>
-            <p className="seeking">I’m looking for data analyst internships and entry-level roles.</p>
             <div className="actions">
-              <a className="button button-primary" href="#doomscroll">Read the case study</a>
-              <ResumeLink className="button button-secondary" />
+              <a className="button button-primary" href="#projects">Explore projects</a>
+              <a className="button button-secondary" href="#contact">Contact me</a>
             </div>
           </div>
 
           <figure className="hero-figure">
             <figcaption>
-              <strong>DoomScroll Analytics Engine.</strong> Per-session averages by behavior-based segment.
-              Each chart starts at zero.
+              <strong>Featured project: DoomScroll Analytics Engine.</strong> Deep Consumers viewed 65.28 items
+              per session versus 50.79 for Deep Engagers, while Deep Engagers recorded 9.18 likes versus 4.09.
+              These observational comparisons show different behaviors, not causation. Each chart starts at zero.
             </figcaption>
             <BarChart id="hero-items" title="Items viewed per session" unit="average" data={itemsPerSession} max={70} />
             <BarChart id="hero-likes" title="Likes per session" unit="average" data={likesPerSession} max={10} />
