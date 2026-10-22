@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { siteConfig } from './config'
-import { BarChart } from './Charts'
-import { CloseIcon, DownloadIcon, ExternalIcon, MenuIcon } from './Icons'
+import { siteConfig } from './config/siteConfig'
+import { BarChart } from './components/BarChart'
+import { CloseIcon, DownloadIcon, ExternalIcon, MenuIcon } from './components/Icons'
 import {
   certifications, education, experience, itemsPerSession,
   likesPerSession, loopRate, pipeline, skills,
-} from './content'
+} from './data/portfolio'
 
 function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
   if (!href) return null

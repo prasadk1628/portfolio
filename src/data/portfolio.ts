@@ -1,4 +1,4 @@
-import type { BarDatum } from './Charts'
+import type { BarDatum } from '../components/BarChart'
 
 // Every figure below is documented in the resume / CLAUDE.md source-of-truth.
 export const itemsPerSession: BarDatum[] = [
