@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { siteConfig } from './config/siteConfig'
 import { BarChart } from './components/BarChart'
 import { CloseIcon, DownloadIcon, ExternalIcon, MenuIcon } from './components/Icons'
@@ -17,9 +17,13 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
   )
 }
 
-function ResumeLink({ className, label = 'Download resume (PDF)' }: { className: string; label?: string }) {
+function ResumeLink({ className, label = 'Download resume (PDF)', onClick }: {
+  className: string
+  label?: string
+  onClick?: () => void
+}) {
   return (
-    <a className={className} href={siteConfig.resumeHref} download={siteConfig.resumeFilename}>
+    <a className={className} href={siteConfig.resumeHref} download={siteConfig.resumeFilename} onClick={onClick}>
       <DownloadIcon /> {label}
     </a>
   )
@@ -31,6 +35,13 @@ function App() {
   const closeMenu = () => setMenuOpen(false)
   const p = siteConfig.projects
 
+  const navigateFromMenu = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!menuOpen || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const target = document.getElementById(event.currentTarget.hash.slice(1))
+    target?.focus({ preventScroll: true })
+    closeMenu()
+  }
+
   useEffect(() => {
     if (!menuOpen) return
     const onKey = (e: KeyboardEvent) => {
@@ -39,8 +50,16 @@ function App() {
         menuButton.current?.focus()
       }
     }
+    const desktop = window.matchMedia('(min-width: 1041px)')
+    const onDesktop = () => {
+      if (desktop.matches) setMenuOpen(false)
+    }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    desktop.addEventListener('change', onDesktop)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      desktop.removeEventListener('change', onDesktop)
+    }
   }, [menuOpen])
 
   return (
@@ -49,7 +68,7 @@ function App() {
 
       <header className="site-header">
         <div className="header-inner">
-          <a className="wordmark" href="#top" onClick={closeMenu}>{siteConfig.name}</a>
+          <a className="wordmark" href="#top" onClick={navigateFromMenu}>{siteConfig.name}</a>
           <button
             ref={menuButton}
             className="menu-button"
@@ -62,43 +81,45 @@ function App() {
             <span className="sr-only">{menuOpen ? 'Close menu' : 'Open menu'}</span>
           </button>
           <nav id="site-nav" className={menuOpen ? 'nav nav-open' : 'nav'} aria-label="Main">
-            <a href="#doomscroll" onClick={closeMenu}>DoomScroll</a>
-            <a href="#projects" onClick={closeMenu}>More projects</a>
-            <a href="#experience" onClick={closeMenu}>Experience</a>
-            <a href="#credentials" onClick={closeMenu}>Skills and credentials</a>
-            <a href="#contact" onClick={closeMenu}>Contact</a>
-            <ResumeLink className="nav-resume" label="Resume" />
+            <a href="#doomscroll" onClick={navigateFromMenu}>Case study</a>
+            <a href="#projects" onClick={navigateFromMenu}>Projects</a>
+            <a href="#experience" onClick={navigateFromMenu}>Experience</a>
+            <a href="#credentials" onClick={navigateFromMenu}>Skills</a>
+            <a href="#contact" onClick={navigateFromMenu}>Contact</a>
+            <ResumeLink className="nav-resume" label="Resume" onClick={menuOpen ? () => {
+              closeMenu()
+              menuButton.current?.focus()
+            } : undefined} />
           </nav>
         </div>
       </header>
 
-      <main id="main">
-        <section className="hero" id="top" aria-labelledby="hero-title">
+      <main id="main" tabIndex={-1}>
+        <section className="hero" id="top" aria-labelledby="hero-title" tabIndex={-1}>
           <div className="hero-copy">
-            <p className="hero-name">{siteConfig.name}</p>
             <p className="kicker">Entry-level Data Analyst · Hyderabad, India</p>
-            <h1 id="hero-title">Turning complex data into clear insights.</h1>
+            <h1 id="hero-title">{siteConfig.name}</h1>
             <p className="lede">
-              I use SQL, Python/Pandas, Power BI, and Tableau to explore data and communicate what it shows.
+              I use SQL and Python to analyze how people interact with products and services,
+              then share the findings in Power BI and Tableau dashboards.
             </p>
             <div className="actions">
-              <a className="button button-primary" href="#projects">Explore projects</a>
-              <a className="button button-secondary" href="#contact">Contact me</a>
+              <a className="button button-primary" href="#doomscroll">Explore the case study</a>
+              <ResumeLink className="button button-secondary" label="Download resume" />
             </div>
           </div>
 
           <figure className="hero-figure">
             <figcaption>
-              <strong>Featured project: DoomScroll Analytics Engine.</strong> Deep Consumers viewed 65.28 items
-              per session versus 50.79 for Deep Engagers, while Deep Engagers recorded 9.18 likes versus 4.09.
-              These observational comparisons show different behaviors, not causation. Each chart starts at zero.
+              <p className="kicker">DoomScroll Analytics Engine</p>
+              <p className="figure-headline">Who watches more, and who likes more?</p>
             </figcaption>
             <BarChart id="hero-items" title="Items viewed per session" unit="average" data={itemsPerSession} max={70} />
             <BarChart id="hero-likes" title="Likes per session" unit="average" data={likesPerSession} max={10} />
           </figure>
         </section>
 
-        <section className="flagship" id="doomscroll" aria-labelledby="doomscroll-title">
+        <section className="flagship" id="doomscroll" aria-labelledby="doomscroll-title" tabIndex={-1}>
           <div className="shell">
             <div className="flagship-head">
               <div>
@@ -106,8 +127,8 @@ function App() {
                 <h2 id="doomscroll-title">DoomScroll Analytics Engine</h2>
               </div>
               <p className="flagship-summary">
-                An end-to-end product and behavioral analytics project: from raw interaction events to session-level
-                metrics, four behavior-based segments, and a four-page Power BI report.
+                A product analytics case study that turns synthetic interaction events into session metrics,
+                four behavior-based segments, and a four-page Power BI report.
               </p>
             </div>
 
@@ -150,7 +171,7 @@ function App() {
             </div>
 
             <div className="cs-row">
-              <h3>Finding 1: viewing more is not engaging more</h3>
+              <h3>Deep Engagers liked more per session</h3>
               <div className="cs-body">
                 <p>
                   Deep Consumers viewed 65.28 items per session, against 50.79 for Deep Engagers. But Deep Engagers
@@ -164,10 +185,10 @@ function App() {
             </div>
 
             <div className="cs-row">
-              <h3>Finding 2: loop rates differ sharply by segment</h3>
+              <h3>Deep Consumers had the highest loop rate shown</h3>
               <div className="cs-body">
                 <p>
-                  Consumption-loop behavior appeared in 13.34% of all sessions. Among Deep Consumers the rate was 29%;
+                  Consumption-loop behavior appeared in 13.34% of all sessions. Among Deep Consumers the rate was 29%,
                   among Light Passive users it was 4.56%, so Deep Consumers looped at more than six times that rate.
                 </p>
                 <BarChart id="f2-loop" title="Sessions with consumption-loop behavior" unit="share of sessions" data={loopRate} max={30} />
@@ -178,9 +199,8 @@ function App() {
               <h3>What it means</h3>
               <div className="cs-body">
                 <p>
-                  In this data, a segment with higher consumption depth showed lower engagement than another
-                  segment, so depth alone should not stand in for engagement. The four-page Power BI report makes
-                  these descriptive patterns explorable; they do not show that viewing causes or prevents likes.
+                  Reporting views and likes separately makes it easier to distinguish viewing depth from active
+                  engagement. The four-page Power BI report lets readers explore those patterns by segment.
                 </p>
               </div>
             </div>
@@ -189,92 +209,69 @@ function App() {
               <h3>Limits</h3>
               <div className="cs-body">
                 <p>
-                  This is observational analysis. The segment differences describe association; they do not show
-                  that one behavior causes another.
+                  The comparisons describe associations within the synthetic dataset. They support exploration of
+                  the analytical method and would need validation with real platform data.
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="section shell" id="projects" aria-labelledby="projects-title">
-          <h2 id="projects-title">Projects</h2>
+        <section className="section shell" id="projects" aria-labelledby="projects-title" tabIndex={-1}>
+          <h2 id="projects-title">More projects</h2>
 
-          <article className="project-row">
-            <div className="project-id">
-              <p className="kicker">Flagship project</p>
-              <h3>DoomScroll Analytics Engine</h3>
-              <p className="tools">Python, SQL, SQLite, Power BI</p>
-            </div>
-            <dl className="project-facts">
-              <div><dt>Problem</dt><dd>Separate content consumption from active engagement instead of treating more viewing as more engagement.</dd></div>
-              <div><dt>Context</dt><dd>855K+ behavioral events across 5,000 users and 5,000 sessions, grouped into four behavior-based segments.</dd></div>
-              <div><dt>Method</dt><dd>Python → SQLite → SQL → four-page Power BI report, with session-level metrics and segment comparisons.</dd></div>
-              <div><dt>Findings</dt><dd>Deep Consumers viewed 65.28 items per session versus 50.79 for Deep Engagers; Deep Engagers recorded 9.18 likes versus 4.09. Consumption-loop behavior appeared in 13.34% of sessions, including 29% of Deep Consumer sessions and 4.56% of Light Passive sessions.</dd></div>
-              <div><dt>Limitations</dt><dd>Observational segment differences show association, not causation.</dd></div>
-            </dl>
-            <div className="project-links">
-              <a className="text-link" href="#doomscroll">Read the full case study</a>
-              <ExternalLink href={p.doomscrollRepo}>View repository</ExternalLink>
-            </div>
-          </article>
+          <div className="project-grid">
+            <article className="project-card">
+              <div className="project-id">
+                <h3>CivicLens</h3>
+                <p className="tools">Python, Pandas, Streamlit, geospatial visualization</p>
+              </div>
+              <p>Explore 16,000+ municipal complaints by agency, location, category, and time.</p>
+              <div className="project-links">
+                <ExternalLink href={p.cityComplaintRepo}>View repository</ExternalLink>
+                <ExternalLink href={p.cityComplaintDemo}>Open live app</ExternalLink>
+              </div>
+              <details className="project-details">
+                <summary>Methods and limitations</summary>
+                <p>I prepared the records with Pandas and built KPI dashboards, heatmaps, and filters in Streamlit. The records capture submitted complaints, so they provide a partial picture of underlying issues and service outcomes.</p>
+              </details>
+            </article>
 
-          <article className="project-row">
-            <div className="project-id">
-              <h3>City Complaint Intelligence System</h3>
-              <p className="tools">Python, Pandas, Streamlit, geospatial visualization</p>
-            </div>
-            <dl className="project-facts">
-              <div><dt>Problem</dt><dd>Make municipal complaint data easier to explore across agencies, complaint types, time periods, and locations.</dd></div>
-              <div><dt>Context</dt><dd>16,000+ municipal complaint records.</dd></div>
-              <div><dt>Method</dt><dd>Prepare and analyze records with Python and Pandas, then present them in an interactive Streamlit app with geospatial views.</dd></div>
-              <div><dt>Features</dt><dd>KPI dashboards, heatmaps, and dynamic filters let users explore where and when complaints are recorded, which categories or agencies they concern, and how those views compare.</dd></div>
-              <div><dt>Limitations</dt><dd>Complaint records describe submitted reports and do not by themselves establish the full rate of underlying issues or service outcomes.</dd></div>
-            </dl>
-            <div className="project-links">
-              <ExternalLink href={p.cityComplaintRepo}>View repository</ExternalLink>
-              <ExternalLink href={p.cityComplaintDemo}>Open live app</ExternalLink>
-            </div>
-          </article>
+            <article className="project-card">
+              <div className="project-id">
+                <h3>InfraViz</h3>
+                <p className="tools">Python, Pandas, Streamlit, Plotly</p>
+              </div>
+              <p>Compare school infrastructure and teacher workloads across Indian states using UDISE+ data.</p>
+              <div className="project-links">
+                <ExternalLink href={p.infravizRepo}>View repository</ExternalLink>
+                <ExternalLink href={p.infravizDemo}>Open dashboard</ExternalLink>
+              </div>
+              <details className="project-details">
+                <summary>Methods and limitations</summary>
+                <p>I prepared state-level indicators in Pandas and used Streamlit with Plotly to map infrastructure gaps and teacher workloads. The comparisons depend on the definitions and coverage of the underlying UDISE+ data.</p>
+              </details>
+            </article>
 
-          <article className="project-row">
-            <div className="project-id">
-              <h3>InfraViz — Education Infrastructure Analytics</h3>
-              <p className="tools">Python, Tableau, UDISE+</p>
-            </div>
-            <dl className="project-facts">
-              <div><dt>Problem</dt><dd>Make differences in school infrastructure and teacher load easier to compare across states.</dd></div>
-              <div><dt>Context</dt><dd>UDISE+ education data, examined at state level.</dd></div>
-              <div><dt>Method</dt><dd>Use Python to prepare and compare state-level indicators, then organize the comparisons in Tableau.</dd></div>
-              <div><dt>Visualization</dt><dd>Comparative dashboards and geographic views are designed to surface infrastructure gaps and teacher-overload patterns for further investigation.</dd></div>
-              <div><dt>Limitations</dt><dd>The comparisons are descriptive and depend on the definitions and coverage of the source data; no causal conclusions or unprovided metrics are asserted.</dd></div>
-            </dl>
-            <div className="project-links">
-              <ExternalLink href={p.infravizRepo}>View repository</ExternalLink>
-              <ExternalLink href={p.infravizDemo}>Open dashboard</ExternalLink>
-            </div>
-          </article>
-
-          <article className="project-row">
-            <div className="project-id">
-              <h3>Placement Intelligence System</h3>
-              <p className="tools">Python, Pandas, scikit-learn, logistic regression, Streamlit</p>
-            </div>
-            <dl className="project-facts">
-              <div><dt>Problem</dt><dd>Explore whether student-record features can help estimate placement outcomes.</dd></div>
-              <div><dt>Context</dt><dd>215 student records.</dd></div>
-              <div><dt>Method</dt><dd>Prepare the data with Pandas, train a logistic regression model with scikit-learn, and present the analysis in Streamlit.</dd></div>
-              <div><dt>Reported result</dt><dd>Approximately 84% model accuracy.</dd></div>
-              <div><dt>Limitations</dt><dd>Class imbalance can make accuracy misleading and obscure errors on the less-represented class. The model is an estimate, not a guarantee of an individual student’s placement.</dd></div>
-            </dl>
-            <div className="project-links">
-              <ExternalLink href={p.placementRepo}>View repository</ExternalLink>
-              <ExternalLink href={p.placementDemo}>Open live app</ExternalLink>
-            </div>
-          </article>
+            <article className="project-card">
+              <div className="project-id">
+                <h3>Placement Intelligence System</h3>
+                <p className="tools">Python, Pandas, scikit-learn, logistic regression, Streamlit</p>
+              </div>
+              <p>Model placement outcomes from 215 student records and explore the results in Streamlit.</p>
+              <div className="project-links">
+                <ExternalLink href={p.placementRepo}>View repository</ExternalLink>
+                <ExternalLink href={p.placementDemo}>Open live app</ExternalLink>
+              </div>
+              <details className="project-details">
+                <summary>Methods and limitations</summary>
+                <p>I prepared the data with Pandas and trained a logistic regression model in scikit-learn. The model reported approximately 84% accuracy, but class imbalance can hide errors for the smaller group.</p>
+              </details>
+            </article>
+          </div>
         </section>
 
-        <section className="section shell" id="experience" aria-labelledby="experience-title">
+        <section className="section shell" id="experience" aria-labelledby="experience-title" tabIndex={-1}>
           <h2 id="experience-title">Experience</h2>
           {experience.map(job => (
             <article className="job" key={job.role}>
@@ -288,7 +285,7 @@ function App() {
           ))}
         </section>
 
-        <section className="band" id="credentials" aria-labelledby="credentials-title">
+        <section className="band" id="credentials" aria-labelledby="credentials-title" tabIndex={-1}>
           <div className="shell credentials">
             <div>
               <h2 id="credentials-title">Skills</h2>
@@ -318,7 +315,7 @@ function App() {
           </div>
         </section>
 
-        <section className="section shell contact" id="contact" aria-labelledby="contact-title">
+        <section className="section shell contact" id="contact" aria-labelledby="contact-title" tabIndex={-1}>
           <h2 id="contact-title">Contact</h2>
           <div className="contact-body">
             <p>

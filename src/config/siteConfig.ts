@@ -13,12 +13,12 @@ export const siteConfig = {
   resumeFilename: 'Kavali-Vara-Prasad-Resume.pdf',
   projects: {
     doomscrollDemo: '',
-    doomscrollRepo: '',
+    doomscrollRepo: 'https://github.com/prasadk1628/doomscroll-analytics-engine',
     cityComplaintDemo: '',
-    cityComplaintRepo: '',
+    cityComplaintRepo: 'https://github.com/prasadk1628/CivicLens',
     infravizDemo: '',
-    infravizRepo: '',
+    infravizRepo: 'https://github.com/prasadk1628/InfraViz',
     placementDemo: '',
-    placementRepo: '',
+    placementRepo: 'https://github.com/prasadk1628/Placement-Intelligence-System',
   },
 }
